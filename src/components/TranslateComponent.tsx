@@ -24,7 +24,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 
 const formSchema = z.object({
   input: z.string().min(1),
@@ -69,6 +69,7 @@ interface Translation {
 const TranslateComponent = () => {
   const [translationId, setTranslationId] = useState<string>("");
   const [translationData, setTranslationData] = useState<string>("");
+  const [translationStatus, setTranslationStatus] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
 
   const [targetLanguage, setTargetLanguage] = useState<string>("");
@@ -120,6 +121,7 @@ const TranslateComponent = () => {
           if (payload.new) {
             console.log(payload.new);
             setTranslationData(payload.new.translated_text);
+            setTranslationStatus(payload.new.status);
           }
         }
       )
@@ -164,8 +166,8 @@ const TranslateComponent = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center gap-8 w-full">
-      <div className="flex flex-row justify-center gap-4 w-full h-96">
+    <div className="flex flex-col items-center justify-center gap-8 min-h-screen">
+      <div className="flex gap-4 w-full h-96">
         <Card className="w-full max-w-xl p-4">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} id="translation-form">
@@ -223,15 +225,11 @@ const TranslateComponent = () => {
             </Button>
           </div>
           <ScrollArea className="h-full">
-            <h3 className="text-lg font-semibold mb-4">Translation Status</h3>
-            {isLoading ? (
-              <p>Loading translation data...</p>
+            {translationStatus !== "failed" && !translationData ? (
+              <p>Translating...</p>
             ) : translationData ? (
               <div className="space-y-2">
-                <p>
-                  <strong>Translated Text:</strong>{" "}
-                  {translationData || "Processing..."}
-                </p>
+                <p>{translationData || "Processing..."}</p>
               </div>
             ) : (
               <p>No translation data found</p>
@@ -239,12 +237,23 @@ const TranslateComponent = () => {
           </ScrollArea>
         </Card>
       </div>
-      <div className="flex flex-col w-full gap-4">
-        <h2>Translation History</h2>
+      <div className="flex flex-col items-start w-full gap-4">
+        <h2 className="text-2xl font-bold">Translation History</h2>
         {translationHistory.slice(0, 10).map((translation) => (
-          <div key={translation.id}>
-            <p className="w-96 truncate">{translation.text}</p>
+          <div
+            key={translation.id}
+            className="flex flex-row justify-between gap-4 w-full"
+          >
             <p className="w-96 truncate">{translation.translated_text}</p>
+            <div className="flex flex-row items-end gap-4">
+              <p>
+                {translation.source_language
+                  ? translation.source_language
+                  : "Auto"}
+              </p>
+              <ChevronRightIcon className="w-4 h-4" />
+              <p>{translation.target_language}</p>
+            </div>
           </div>
         ))}
       </div>
